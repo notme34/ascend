@@ -128,9 +128,9 @@ const config: ExpoConfig = {
         image: "./assets/images/splash-icon.png",
         imageWidth: 200,
         resizeMode: "contain",
-        backgroundColor: "#0B0D0C",
+        backgroundColor: "#0B0B0D",
         dark: {
-          backgroundColor: "#0B0D0C",
+          backgroundColor: "#0B0B0D",
         },
       },
     ],

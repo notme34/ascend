@@ -15,7 +15,7 @@ function TabBarIcon({ name, color }: { name: TabIcon; color: string }) {
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const bottomPadding = Platform.OS === "web" ? 12 : Math.max(insets.bottom, 8);
-  return <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.lime, tabBarInactiveTintColor: C.dim, tabBarButton: HapticTab, tabBarStyle: { paddingTop: 9, paddingBottom: bottomPadding, height: 60 + bottomPadding, backgroundColor: C.panel, borderTopColor: C.line, borderTopWidth: 1 }, tabBarLabelStyle: { fontSize: 10, fontWeight: "700" } }}>
+  return <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.violet, tabBarInactiveTintColor: C.dim, tabBarButton: HapticTab, tabBarStyle: { paddingTop: 9, paddingBottom: bottomPadding, height: 60 + bottomPadding, backgroundColor: C.panel, borderTopColor: C.line, borderTopWidth: 1 }, tabBarLabelStyle: { fontSize: 12, fontWeight: "600" } }}>
     <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ color }) => <TabBarIcon name="home-outline" color={String(color)} /> }} />
     <Tabs.Screen name="daily" options={{ title: "Daily", tabBarIcon: ({ color }) => <TabBarIcon name="calendar-outline" color={String(color)} /> }} />
     <Tabs.Screen name="missions" options={{ title: "Missions", tabBarIcon: ({ color }) => <TabBarIcon name="checkmark-circle-outline" color={String(color)} /> }} />

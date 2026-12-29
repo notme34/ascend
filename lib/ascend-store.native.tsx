@@ -74,7 +74,7 @@ export function AscendProvider({ children }: { children: ReactNode }) {
   }, [bridge, state]);
 
   if (failed) {
-    return <View style={{ flex: 1, justifyContent: "center", padding: 32, backgroundColor: "#0B0D0C" }}>
+    return <View style={{ flex: 1, justifyContent: "center", padding: 32, backgroundColor: "#0B0B0D" }}>
       <Text style={{ color: "#F4F4F4", fontSize: 16, lineHeight: 24 }}>ASCEND could not open your records. Your earlier data has not been changed, so please do not uninstall the app.</Text>
     </View>;
   }

@@ -1,27 +1,33 @@
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { ActionButton, C, Card, Eyebrow, Icon, Metric, ProgressBar, Screen, SectionTitle, Title, ui } from "@/components/ascend-ui";
+import { ActionButton, C, Card, CheckButton, DayLine, Eyebrow, Group, Metric, Screen, SectionTitle, Title } from "@/components/ascend-ui";
 import { useAscend } from "@/lib/ascend-store";
 
 export default function HomeScreen() {
-  const { routines, missions, xp, credits, completeRoutine, hydrated } = useAscend();
+  const { routines, missions, xp, credits, completeRoutine, toggleMission, hydrated } = useAscend();
   const completed = routines.filter((item) => item.status === "done").length;
-  const pendingMissions = missions.filter((item) => !item.done).length;
-  const progress = routines.length ? completed / routines.length : 0;
+  const next = routines.find((item) => item.status === "pending");
+  const open = missions.filter((item) => !item.done);
   const greeting = useMemo(() => { const hour = new Date().getHours(); return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"; }, []);
+  // Same curve as the core: level n starts at 50 * (n - 1) * n XP.
+  let level = 1;
+  while (xp >= 50 * level * (level + 1)) level++;
   return <Screen>
-    <View style={styles.top}><View><Eyebrow>{new Date().toLocaleDateString("en-GB", { weekday: "long" })} · {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</Eyebrow><Title size={31}>{greeting}, Jimmy.</Title><Text style={styles.sub}>Make today workable.</Text></View><View style={styles.avatar}><Text style={styles.avatarText}>JR</Text></View></View>
-    <Card style={styles.hero} accent={C.lime}>
-      <View style={styles.heroTop}><View><Eyebrow>Today at a glance</Eyebrow><Text style={styles.heroTitle}>{completed} of {routines.length} routines moving</Text></View><View style={styles.ring}><Text style={styles.ringValue}>{Math.round(progress * 100)}%</Text><Text style={styles.ringLabel}>steady</Text></View></View>
-      <ProgressBar value={progress} /><Text style={styles.heroNote}>Consistency is built from the next small action, not a perfect day.</Text>
-      <View style={styles.heroActions}><ActionButton label="Open Daily" icon="calendar-outline" onPress={() => router.push("/(tabs)/daily")} /><ActionButton label="Quick capture" icon="add" secondary onPress={() => router.push("/(tabs)/missions")} /></View>
+    <View style={styles.head}><Eyebrow>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</Eyebrow><Title>{greeting}, Jimmy</Title></View>
+    <Card style={styles.today}>
+      <View style={styles.countRow}><Text style={styles.count}>{completed}</Text><Text style={styles.countLabel}>of {routines.length} routines done</Text></View>
+      <DayLine items={routines} />
+      {next ? <View style={styles.next}><View style={styles.copy}><Text style={styles.meta}>Next, {next.time}</Text><Text style={styles.nextTitle}>{next.title}</Text></View><ActionButton label="Done" onPress={() => completeRoutine(next.id)} /></View>
+        : <Text style={styles.meta}>{!hydrated ? "Opening your records…" : routines.length ? "Nothing left to do on today’s routines." : "Add a routine on the Daily tab."}</Text>}
     </Card>
-    <View style={styles.metrics}><Metric label="XP" value={xp.toLocaleString()} detail="Level 4 · Climbing" color={C.lime} /><Metric label="Time credits" value={`${credits}m`} detail="Available to use" color={C.amber} /><Metric label="Open missions" value={`${pendingMissions}`} detail="No pressure, just next" color={C.blue} /></View>
-    <View><SectionTitle action="See all" onAction={() => router.push("/(tabs)/daily")}>Next up</SectionTitle><Card style={styles.listCard}>{routines.filter((item) => item.status === "pending").slice(0, 3).map((routine) => <Pressable key={routine.id} onPress={() => completeRoutine(routine.id)} style={styles.row}><View style={styles.rowIcon}><Icon name="arrow-forward" size={16} color={C.lime} /></View><View style={styles.rowCopy}><Text style={styles.rowTitle}>{routine.title}</Text><Text style={styles.rowMeta}>{routine.time} · {routine.category}</Text></View><Text style={styles.tapHint}>Tap done</Text></Pressable>)}{routines.every((item) => item.status !== "pending") ? <Text style={styles.empty}>Everything scheduled is complete. Take the win.</Text> : null}</Card></View>
-    <View><SectionTitle action="Open missions" onAction={() => router.push("/(tabs)/missions")}>Your momentum</SectionTitle><Card><View style={styles.momentumHeader}><Text style={styles.momentumScore}>3</Text><View><Text style={styles.rowTitle}>days showing up</Text><Text style={styles.rowMeta}>Your record stays kind when plans change.</Text></View></View><View style={styles.week}><View style={styles.weekLine} />{["M", "T", "W", "T", "F", "S", "S"].map((day, i) => <View key={`${day}-${i}`} style={styles.day}><View style={[styles.dayDot, { backgroundColor: i < 5 ? C.lime : i === 5 ? C.limeSoft : C.line }]} /><Text style={styles.dayText}>{day}</Text></View>)}</View></Card></View>
-    {!hydrated ? <Text style={styles.sync}>Restoring your local records…</Text> : null}
+    <View><SectionTitle action="All missions" onAction={() => router.push("/(tabs)/missions")}>Open missions</SectionTitle><Group>
+      {open.slice(0, 3).map((mission, i) => <View key={mission.id} style={[styles.row, i > 0 && styles.divided]}><CheckButton label={mission.title} checked={false} onPress={() => toggleMission(mission.id)} /><Text style={styles.rowTitle}>{mission.title}</Text></View>)}
+      {open.length === 0 ? <Text style={styles.empty}>No open missions. Capture one when something comes up.</Text> : null}
+    </Group></View>
+    <View style={styles.metrics}><Metric label="Level" value={`${level}`} detail={`${50 * level * (level + 1) - xp} XP to level ${level + 1}`} /><Metric label="Time credits" value={`${credits} min`} detail="Available" color={C.amber} /></View>
+    <ActionButton label="Open today’s routines" secondary onPress={() => router.push("/(tabs)/daily")} />
   </Screen>;
 }
 
-const styles = StyleSheet.create({ top: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }, sub: { color: C.muted, marginTop: 5, fontSize: 15 }, avatar: { width: 42, height: 42, borderRadius: 14, backgroundColor: C.limeSoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.lime + "66" }, avatarText: { color: C.lime, fontWeight: "800", fontSize: 12 }, hero: { gap: 15, padding: 18 }, heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }, heroTitle: { color: C.text, fontSize: 19, fontWeight: "800", marginTop: 7 }, ring: { width: 68, height: 68, borderRadius: 34, borderWidth: 6, borderColor: C.lime, alignItems: "center", justifyContent: "center" }, ringValue: { color: C.text, fontWeight: "900", fontSize: 16 }, ringLabel: { color: C.muted, fontSize: 9, textTransform: "uppercase", letterSpacing: 0.7 }, heroNote: { color: C.muted, fontSize: 12, lineHeight: 18 }, heroActions: { flexDirection: "row", gap: 10 }, metrics: { flexDirection: "row", gap: 9 }, listCard: { paddingVertical: 3 }, row: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 11, borderBottomWidth: 1, borderBottomColor: C.line }, rowIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: C.limeSoft, alignItems: "center", justifyContent: "center" }, rowCopy: { flex: 1 }, rowTitle: { color: C.text, fontSize: 14, fontWeight: "700" }, rowMeta: { color: C.muted, fontSize: 12, marginTop: 4 }, tapHint: { color: C.lime, fontSize: 10, fontWeight: "800", textTransform: "uppercase" }, empty: { color: C.muted, paddingVertical: 18, fontSize: 13 }, momentumHeader: { flexDirection: "row", gap: 14, alignItems: "center" }, momentumScore: { color: C.lime, fontSize: 38, fontWeight: "900" }, week: { flexDirection: "row", justifyContent: "space-between", marginTop: 23, position: "relative" }, weekLine: { position: "absolute", left: 10, right: 10, top: 7, height: 1, backgroundColor: C.line }, day: { alignItems: "center", gap: 8 }, dayDot: { width: 15, height: 15, borderRadius: 8, borderWidth: 2, borderColor: C.panel }, dayText: { color: C.dim, fontSize: 10, fontWeight: "800" }, sync: { color: C.dim, textAlign: "center", fontSize: 11 }, ...ui });
+const styles = StyleSheet.create({ head: { gap: 4 }, today: { gap: 16, padding: 18 }, countRow: { flexDirection: "row", alignItems: "baseline", gap: 10 }, count: { color: C.text, fontSize: 56, fontWeight: "700", fontVariant: ["tabular-nums"] }, countLabel: { color: C.muted, fontSize: 15 }, next: { flexDirection: "row", alignItems: "center", gap: 12, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 14 }, copy: { flex: 1, gap: 3 }, meta: { color: C.muted, fontSize: 13 }, nextTitle: { color: C.text, fontSize: 17, fontWeight: "600" }, row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 6 }, divided: { borderTopWidth: 1, borderTopColor: C.line }, rowTitle: { flex: 1, color: C.text, fontSize: 15 }, empty: { color: C.muted, fontSize: 14, paddingVertical: 18 }, metrics: { flexDirection: "row", gap: 10 } });
