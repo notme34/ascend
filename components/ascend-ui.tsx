@@ -27,7 +27,7 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   const insets = useSafeAreaInsets();
   const content = <View style={[styles.screen, { paddingTop: Math.max(insets.top, 16) }]}>{children}</View>;
   if (!scroll) return content;
-  return <ScrollView style={styles.scroll} contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 110) }]} showsVerticalScrollIndicator={false}>{content}</ScrollView>;
+  return <ScrollView style={styles.scroll} contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 110) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">{content}</ScrollView>;
 }
 
 export function Icon({ name, color = C.text, size = 20 }: { name: IconName; color?: string; size?: number }) {
