@@ -11,7 +11,7 @@ export default function HomeScreen() {
   const progress = routines.length ? completed / routines.length : 0;
   const greeting = useMemo(() => { const hour = new Date().getHours(); return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"; }, []);
   return <Screen>
-    <View style={styles.top}><View><Eyebrow>Saturday · 19 December</Eyebrow><Title size={31}>{greeting}, Jimmy.</Title><Text style={styles.sub}>Make today workable.</Text></View><View style={styles.avatar}><Text style={styles.avatarText}>JR</Text></View></View>
+    <View style={styles.top}><View><Eyebrow>{new Date().toLocaleDateString("en-GB", { weekday: "long" })} · {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</Eyebrow><Title size={31}>{greeting}, Jimmy.</Title><Text style={styles.sub}>Make today workable.</Text></View><View style={styles.avatar}><Text style={styles.avatarText}>JR</Text></View></View>
     <Card style={styles.hero} accent={C.lime}>
       <View style={styles.heroTop}><View><Eyebrow>Today at a glance</Eyebrow><Text style={styles.heroTitle}>{completed} of {routines.length} routines moving</Text></View><View style={styles.ring}><Text style={styles.ringValue}>{Math.round(progress * 100)}%</Text><Text style={styles.ringLabel}>steady</Text></View></View>
       <ProgressBar value={progress} /><Text style={styles.heroNote}>Consistency is built from the next small action, not a perfect day.</Text>
