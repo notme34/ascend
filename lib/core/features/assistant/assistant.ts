@@ -1,5 +1,6 @@
 import { addDays } from '../../core/dates';
 import { Context, appendEvent, runCommand, today } from '../../core/events';
+import { balance } from '../rewards/rewards';
 import type { ModelRuntime, ModelRuntimeRequest } from '../../core/integrations/contracts';
 export type MemoryKind='preference'|'goal'|'workflow'|'project'|'learning'|'other';
 export interface AssistantMessage { role:'system'|'user'|'assistant'; content:string }
@@ -64,6 +65,9 @@ export function assistantService(ctx: Context, runtimes: AssistantRuntimeSet) {
     async respond(input: AssistantRunInput): Promise<AgentResult> {
       const message = input.userMessage.trim();
       if (!message || message.length > 4000) return { text: 'Please enter a message of up to 4,000 characters.', source: 'rules', confidence: 'high', requiresApproval: false };
+      // shortcut: English balance phrasings only; widen when real questions show others.
+      if (/\b(how (many|much)|balance)\b.*\bcredits?\b|\bcredits?\b.*\b(balance|left)\b/i.test(message))
+        return { text: `You have ${balance(ctx.db, 'time_minutes')} minutes of time credit.`, source: 'rules', confidence: 'high', requiresApproval: false };
       const onlineConsent = Boolean(ctx.db.first<{ granted: number }>("SELECT granted FROM privacy_consent WHERE scope='ai.remote_context' AND granted=1"));
       let runtime: ModelRuntime | undefined;
       let context: Array<{ type: string; text: string; sourceId?: string }> = [];
