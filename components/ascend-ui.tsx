@@ -43,7 +43,7 @@ export function Title({ children, size = 30 }: { children: ReactNode; size?: num
 }
 
 export function SectionTitle({ children, action, onAction }: { children: ReactNode; action?: string; onAction?: () => void }) {
-  return <View style={styles.sectionHeader}><Text accessibilityRole="header" style={styles.sectionTitle}>{children}</Text>{action ? <Pressable accessibilityRole="button" hitSlop={12} onPress={onAction}><Text style={styles.sectionAction}>{action}</Text></Pressable> : null}</View>;
+  return <View style={styles.sectionHeader}><Text accessibilityRole="header" style={styles.sectionTitle}>{children}</Text>{action ? <Pressable accessibilityRole="button" hitSlop={12} onPress={onAction} style={({ pressed }) => pressed && styles.pressed}><Text style={styles.sectionAction}>{action}</Text></Pressable> : null}</View>;
 }
 
 export function Card({ children, style, accent }: { children: ReactNode; style?: object; accent?: string }) {
@@ -67,7 +67,7 @@ export function Metric({ label, value, detail, color = C.text }: { label: string
 }
 
 export function CheckButton({ checked, onPress, color = C.green, label }: { checked: boolean; onPress: () => void; color?: string; label?: string }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked }} onPress={onPress} style={styles.checkTarget}><View style={[styles.check, checked ? { backgroundColor: color, borderColor: color } : null]}>{checked ? <Icon name="checkmark" size={16} color={C.bg} /> : null}</View></Pressable>;
+  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked }} onPress={onPress} style={({ pressed }) => [styles.checkTarget, pressed && { opacity: 0.72 }]}><View style={[styles.check, checked ? { backgroundColor: color, borderColor: color } : null]}>{checked ? <Icon name="checkmark" size={16} color={C.bg} /> : null}</View></Pressable>;
 }
 
 /** One segment per routine, in time order: the shape of today at a glance. */

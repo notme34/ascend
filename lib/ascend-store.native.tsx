@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { openDatabaseSync } from "expo-sqlite";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppState, Text, View } from "react-native";
+import { C } from "@/components/ascend-ui";
 import { createBridge } from "./ascend-bridge";
 import { cloneInitial, type ContextKey, type PersistedState } from "./ascend-domain";
 import { systemClock } from "./core/core/dates";
@@ -75,7 +76,7 @@ export function AscendProvider({ children }: { children: ReactNode }) {
 
   if (failed) {
     return <View style={{ flex: 1, justifyContent: "center", padding: 32, backgroundColor: "#0B0B0D" }}>
-      <Text selectable style={{ color: "#F4F4F4", fontSize: 16, lineHeight: 24 }}>ASCEND could not open your records. Your earlier data has not been changed, so please do not uninstall the app.</Text>
+      <Text selectable style={{ color: C.text, fontSize: 16, lineHeight: 24 }}>ASCEND could not open your records. Your earlier data has not been changed, so please do not uninstall the app.</Text>
     </View>;
   }
   return <AscendContext.Provider value={value}>{children}</AscendContext.Provider>;

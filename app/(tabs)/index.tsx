@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { ActionButton, C, Card, CheckButton, DayLine, Eyebrow, Group, Metric, Screen, SectionTitle, Title } from "@/components/ascend-ui";
+import { ActionButton, C, Card, CheckButton, DayLine, Group, Metric, Screen, SectionTitle, Title } from "@/components/ascend-ui";
 import { useAscend } from "@/lib/ascend-store";
 
 export default function HomeScreen() {
@@ -14,11 +14,11 @@ export default function HomeScreen() {
   let level = 1;
   while (xp >= 50 * level * (level + 1)) level++;
   return <Screen>
-    <View style={styles.head}><Eyebrow>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</Eyebrow><Title>{greeting}, Jimmy</Title></View>
+    <View style={styles.head}><Title>{greeting}, Jimmy</Title><Text style={styles.meta}>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</Text></View>
     <Card style={styles.today}>
       <View style={styles.countRow}><Text style={styles.count}>{completed}</Text><Text style={styles.countLabel}>of {routines.length} routines done</Text></View>
       <DayLine items={routines} />
-      {next ? <View style={styles.next}><View style={styles.copy}><Text style={styles.meta}>Next, {next.time}</Text><Text style={styles.nextTitle}>{next.title}</Text></View><ActionButton label="Done" onPress={() => completeRoutine(next.id)} /></View>
+      {next ? <View style={styles.next}><View style={styles.copy}><Text style={styles.nextTitle}>{next.title}</Text><Text style={styles.meta}>Next, {next.time}</Text></View><ActionButton label="Done" onPress={() => completeRoutine(next.id)} /></View>
         : <Text style={styles.meta}>{!hydrated ? "Opening your records…" : routines.length ? "Nothing left to do on today’s routines." : "Add a routine on the Daily tab."}</Text>}
     </Card>
     <View><SectionTitle action="All missions" onAction={() => router.push("/(tabs)/missions")}>Open missions</SectionTitle><Group>
